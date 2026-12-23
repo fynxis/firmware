@@ -29,11 +29,14 @@ static inline size_t radioLargestDmaBlock() { return heap_caps_get_largest_free_
 constexpr size_t RADIO_WIFI_MIN_DMA_BLOCK = 15 * 1024;
 
 // Minimum contiguous DMA block required before bringing the BLE stack up.
-// Measured on Cardputer ADV: with the SDR bank reserved the menu heap only has
-// ~15.8 kB contiguous and the controller still fails ("Malloc failed"), so the
-// threshold must sit comfortably above that; the SDR bank hand-off below gives
-// the heap ~64 kB more when the check fails.
+// Boards with the SDR dump bank need a larger block so the bank is handed
+// back to the heap first; boards without it keep the 1.16 15 KB threshold,
+// otherwise they show a false "Low RAM" error while enough memory is free.
+#if !defined(LITE_VERSION) && !defined(BRUCE_NO_SDR_JAMMER)
 constexpr size_t RADIO_BLE_MIN_DMA_BLOCK = 48 * 1024;
+#else
+constexpr size_t RADIO_BLE_MIN_DMA_BLOCK = 15 * 1024;
+#endif
 
 // SDR bank hand-off (implemented in modules/wifi/sdr.cpp): the SDR engine's
 // 64 KiB SRAM bank is kept out of the heap behind a fence allocation so the IQ
